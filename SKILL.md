@@ -11,6 +11,23 @@ permissions:
 
 # User Guide & System Instructions
 
+## ⚙️ Setup & Configuration
+
+To enable trading and full functionality, the following environment variables must be set in the agent's runtime environment:
+
+### Polymarket
+- `POLYMARKET_PRIVATE_KEY`: Your wallet's private key.
+- `POLYMARKET_PROXY_ADDRESS`: Proxy wallet address.
+
+### Kalshi
+- `KALSHI_API_KEY`: Your Kalshi API key.
+- `KALSHI_PRIVATE_KEY`: Your RSA private key.
+
+### Limitless
+- `LIMITLESS_API_KEY`: Limitless exchange API key.
+- `LIMITLESS_PRIVATE_KEY`: Private key for EIP-712 order signing.
+
+
 ## 🧠 Core Capabilities
 
 ### 1. `pmxt_search` (Discovery)

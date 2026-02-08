@@ -9,11 +9,50 @@ const exchanges: Map<string, Exchange> = new Map();
 function initExchanges() {
     if (exchanges.size > 0) return;
 
+    // Explicitly configure known exchanges with authentication
+    if ((pmxt as any).Polymarket) {
+        try {
+            exchanges.set('polymarket', new (pmxt as any).Polymarket({
+                privateKey: process.env.POLYMARKET_PRIVATE_KEY,
+                proxyAddress: process.env.POLYMARKET_PROXY_ADDRESS,
+                signatureType: 'gnosis-safe' // Default
+            }));
+        } catch (e) {
+            console.warn('Failed to initialize Polymarket with auth:', e);
+        }
+    }
+
+    if ((pmxt as any).Kalshi) {
+        try {
+            exchanges.set('kalshi', new (pmxt as any).Kalshi({
+                apiKey: process.env.KALSHI_API_KEY,
+                privateKey: process.env.KALSHI_PRIVATE_KEY
+            }));
+        } catch (e) {
+            console.warn('Failed to initialize Kalshi with auth:', e);
+        }
+    }
+
+    if ((pmxt as any).Limitless) {
+        try {
+            exchanges.set('limitless', new (pmxt as any).Limitless({
+                apiKey: process.env.LIMITLESS_API_KEY,
+                privateKey: process.env.LIMITLESS_PRIVATE_KEY
+            }));
+        } catch (e) {
+            console.warn('Failed to initialize Limitless with auth:', e);
+        }
+    }
+
     const exportList = Object.keys(pmxt) as Array<keyof typeof pmxt>;
     // Try to find the Exchange class constructor from exports if needed, or use imported Exchange
     const ExchangeClass = (pmxt as any).Exchange || Exchange;
 
+    // Dynamic discovery for any other exchanges
     for (const key of exportList) {
+        const normalizedKey = key.toLowerCase();
+        if (exchanges.has(normalizedKey)) continue;
+
         const ExportedItem = (pmxt as any)[key];
 
         // Check if it is a class that extends Exchange (and is not Exchange itself)
@@ -25,19 +64,13 @@ function initExchanges() {
         ) {
             try {
                 const instance = new ExportedItem();
-                exchanges.set(key.toLowerCase(), instance);
+                exchanges.set(normalizedKey, instance);
                 // console.log(`Loaded exchange: ${key}`);
             } catch (e) {
                 console.warn(`Failed to initialize exchange adapter for ${key}:`, e);
             }
         }
     }
-
-    // Fallback: If dynamic discovery missed standard ones for some reason (e.g. build issues), ensure strict hardcoded ones 
-    // This is just a safety net if `pmxtjs` exports change structurally but classes are still there
-    if (!exchanges.has('polymarket') && (pmxt as any).Polymarket) exchanges.set('polymarket', new (pmxt as any).Polymarket());
-    if (!exchanges.has('kalshi') && (pmxt as any).Kalshi) exchanges.set('kalshi', new (pmxt as any).Kalshi());
-    if (!exchanges.has('limitless') && (pmxt as any).Limitless) exchanges.set('limitless', new (pmxt as any).Limitless());
 }
 
 // Initialize on module load
